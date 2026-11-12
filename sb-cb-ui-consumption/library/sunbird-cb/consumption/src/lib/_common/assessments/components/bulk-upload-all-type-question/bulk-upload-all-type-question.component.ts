@@ -2,7 +2,6 @@ import { Component, OnInit, Inject } from '@angular/core'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { MatCheckboxChange } from '@angular/material/checkbox'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
-import * as XLSX from 'xlsx'
 import { v4 as uuidv4 } from 'uuid'
 import { AssessmentService } from '../../service/assessment.service'
 import { NsAssessment } from '../../service/assessment.model'
@@ -165,8 +164,10 @@ export class BulkUploadAllTypeQuestionComponent implements OnInit {
     if (!this.file) return
 
     const fileReader = new FileReader()
-    fileReader.onload = (e: any) => {
+    fileReader.onload = async (e: any) => {
       try {
+        // loaded on first use: SheetJS is ~1.3 MB and only needed for a bulk upload
+        const XLSX = await import('xlsx')
         const arrayBuffer = e.target.result
         const data = new Uint8Array(arrayBuffer)
         // Improved UTF-8 decoding

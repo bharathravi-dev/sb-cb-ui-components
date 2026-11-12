@@ -2,7 +2,6 @@ import { Component, EventEmitter, Output, Input, OnInit } from '@angular/core'
 import { PipePublicURLModule } from '@sunbird-cb/utils-v2'
 import { BadgeService } from '../../../_services/badge.service'
 import { ConfigurationsService } from '@sunbird-cb/utils-v2'
-import jsPDF from 'jspdf'
 import { MatIconModule } from '@angular/material/icon'
 import { MatMenuModule } from '@angular/material/menu'
 
@@ -96,7 +95,7 @@ a.download = 'badge.svg'
       const img = new Image()
       img.src = dataUrl
 
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas')
         canvas.width = img.width || 1920
         canvas.height = img.height || 1080
@@ -107,6 +106,8 @@ a.download = 'badge.svg'
 
           const imgData = canvas.toDataURL('image/png')
 
+          // loaded on first use: jsPDF is ~350 KB and only needed for a download
+          const { jsPDF } = await import('jspdf')
           const pdf = new jsPDF('landscape', 'px', 'a4')
           const pageWidth = pdf?.internal?.pageSize?.getWidth()
           const pageHeight = pdf?.internal?.pageSize?.getHeight()

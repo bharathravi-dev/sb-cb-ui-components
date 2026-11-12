@@ -1,6 +1,6 @@
 {
   "name": "@sunbird-cb/toc",
-  "version": "0.3.0-cbrelease-4.8.41.4",
+  "version": "0.3.0-cbrelease-4.8.41.4-optimization",
   "dependencies": {
     "tslib": "^2.0.0"
   },

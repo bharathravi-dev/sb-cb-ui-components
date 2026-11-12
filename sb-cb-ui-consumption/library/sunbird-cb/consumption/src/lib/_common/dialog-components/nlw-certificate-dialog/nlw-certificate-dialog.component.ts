@@ -4,7 +4,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser'
 import { TranslateService } from '@ngx-translate/core'
 import { EventService, MultilingualTranslationsService, WsEvents } from '@sunbird-cb/utils-v2'
-import { jsPDF } from 'jspdf'
 
 export interface NlwCertificateDialogData {
   action: string
@@ -202,7 +201,9 @@ export class NlwCertificateDialogComponent implements OnInit, OnDestroy {
 
   downloadPdf(): void {
     this.raiseDownloadTelemetry('pdf')
-    this.renderToCanvas((canvas: HTMLCanvasElement) => {
+    this.renderToCanvas(async (canvas: HTMLCanvasElement) => {
+      // loaded on first use: jsPDF is ~350 KB and only needed for a download
+      const { jsPDF } = await import('jspdf')
       const dataImg = canvas.toDataURL('image/png', 1.0)
       const imgRatio = canvas.width / canvas.height
       const orientation = imgRatio > 1 ? 'landscape' : 'portrait'
