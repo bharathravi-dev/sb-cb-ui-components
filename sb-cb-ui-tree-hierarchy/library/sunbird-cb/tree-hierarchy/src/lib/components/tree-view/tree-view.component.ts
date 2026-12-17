@@ -407,9 +407,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * selection is linked via /org/v2/hierarchy/link, so no framework data is needed.
    */
   openOrganizationDialog(column: any) {
+    // the card the new orgs go under and its ancestors; the same path decides the link parent
+    const parentPath = this.getParentPath(column)
+    const parentOrgId = this.getLinkParentOrgId(column, parentPath)
     const dialog = this.dialog.open(OrgHierarchyAddModalComponent, {
       data: {
-        previous: this.getPreviousSelectedCards(column.code),
+        previous: parentPath.map((card: any) => this.withCategoryName(card, card.category)),
         currentData: this.withCategoryName(column, column && column.code),
         selectedOrgData: this.orgSelectedData,
       },
@@ -424,14 +427,48 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
     dialog.afterClosed().subscribe((res: any) => {
       if (res && res.selectedOrg) {
-        this.linkOrganisations(res.selectedOrg, column)
+        this.linkOrganisations(res.selectedOrg, column, parentOrgId)
       }
     })
   }
 
-  /** Selected cards of the other columns as they are in the tree, labelled with their level name */
-  private getPreviousSelectedCards(columnCode: string): any[] {
-    return this.frameworkService.getPreviousSelectedTerms(columnCode).map((card: any) => this.withCategoryName(card, card.category))
+  /**
+   * Parent chain of `column`, ordered from the first column down to the card that new orgs of `column` go under.
+   * Walks the columns backwards: the card of each step is the parent whose children the column after it shows
+   * (that column's hierarchy parentId), so selections of later columns and stale selections are never picked up.
+   * The root org is not part of the path.
+   */
+  private getParentPath(column: any): any[] {
+    const path: any[] = []
+    let childCode: string = column && column.code
+    let prev = childCode ? this.frameworkService.getPreviousCategory(childCode) : null
+    while (prev) {
+      const card = this.findParentCard(prev.code, childCode)
+      if (!card) {
+        break
+      }
+      path.unshift(card)
+      childCode = prev.code
+      prev = this.frameworkService.getPreviousCategory(prev.code)
+    }
+    return path
+  }
+
+  /** Card of `parentCode` whose children `childCode` shows: the selected card, checked against the child column's parentId */
+  private findParentCard(parentCode: string, childCode: string): any {
+    const selected = this.frameworkService.selectionList.get(parentCode)
+    const childState = this.frameworkService.isOrgHierarchyMode ? this.frameworkService.getHierarchyColumnState(childCode) : null
+    const parentId = childState && childState.parentId
+    if (!parentId) {
+      return selected || null
+    }
+    if (selected && this.getOrgIdOfTerm(selected) === parentId) {
+      return selected
+    }
+    // e.g. the parent column is searched and its selected card is not in the results any more
+    const parentColumn = this.frameworkService.list.get(parentCode)
+    const records: any[] = (parentColumn && parentColumn.children) || []
+    return records.find((record: any) => this.getOrgIdOfTerm(record) === parentId) || null
   }
 
   /** Adds the level (column) name used as the label in the add modal; framework trees keep their category code */
@@ -689,8 +726,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * Parent = card selected in the previous column, or the root org for the first column
    * (same parent the old term create + association update used).
    */
-  linkOrganisations(selectedList: any[], column: any) {
-    const parentOrgId = this.getLinkParentOrgId(column)
+  linkOrganisations(selectedList: any[], column: any, parentOrgId: string = this.getLinkParentOrgId(column)) {
     const childOrgIds: string[] = _.uniq((selectedList || []).map((org: any) => org && org.identifier).filter((id: any) => !!id))
     if (!parentOrgId || !childOrgIds.length) {
       this._snackBar.open('Error in creating term', 'cancel')
@@ -709,11 +745,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     })
   }
 
-  /** Org id under which new orgs of `column` are linked */
-  private getLinkParentOrgId(column: any): string {
+  /** Org id under which new orgs of `column` are linked: the last card of its parent path, or the root org for the first column */
+  private getLinkParentOrgId(column: any, parentPath: any[] = this.getParentPath(column)): string {
     const prev = column && this.frameworkService.getPreviousCategory(column.code)
     if (prev) {
-      return this.getOrgIdOfTerm(this.frameworkService.selectionList.get(prev.code))
+      // the path is built from the previous column upwards, so its last card is the one selected in `prev`
+      return this.getOrgIdOfTerm(parentPath[parentPath.length - 1])
     }
     return (this.orgSelectedData && (this.orgSelectedData.identifier || this.orgSelectedData.id)) || ''
   }
@@ -818,7 +855,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   private removeConnectionWithContext(data: any) {
     // The selected org plus all of its descendants are removed
-    const removedCount = (Number(data && data.children && data.children.childCount) || 0) + 1
+    const removedCount = (Number(data && data.children && data.children.totalChildCount) || 0) + 1
     const dialogData = {
       dialogType: 'warning',
       descriptions: [
@@ -1077,6 +1114,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   checkChildOrg() {
-    return (this.childOrgData?.rootOrgId !== this.orgSelectedData?.id || this.userRolesData?.has('mdo_admin')) ? true : false
+    // no child org passed in (e.g. admin portal managing the whole org): not a child-org view
+    if (!this.childOrgData) {
+      return false
+    }
+    return (this.childOrgData.rootOrgId !== this.orgSelectedData?.id || this.userRolesData?.has('mdo_admin')) ? true : false
   }
 }

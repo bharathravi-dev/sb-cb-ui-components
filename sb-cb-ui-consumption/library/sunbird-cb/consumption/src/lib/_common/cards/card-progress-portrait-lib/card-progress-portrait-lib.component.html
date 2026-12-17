@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    <ng-container *ngIf="widgetData?.content?.completionPercentage < 100">
+    <ng-container *ngIf="widgetData?.content?.completionPercentage < 100 && !isCompletedEvent">
       <div class="flex flex-align-end progress-wrapper flex-between" [ngClass]="{'flex-end':!widgetData?.content?.primaryCategory}">
         <div class="progress-block" *ngIf="!widgetData?.content?.externalId">
           <div class="completed-time" *ngIf="widgetData?.content?.cType !== 'event'">
@@ -198,7 +198,7 @@
       </div>
     </ng-container>
     <ng-container
-      *ngIf="isCardElementEnabled('downloadCertificate') && widgetData?.content?.completionPercentage === 100 && widgetData?.content?.courseCategory !== 'Case Study'">
+      *ngIf="isCardElementEnabled('downloadCertificate') && (widgetData?.content?.completionPercentage === 100 || isCompletedEvent) && widgetData?.content?.courseCategory !== 'Case Study'">
       <div class="flex flex-align-end progress-wrapper mt-1 position-relative"
         [ngClass]="widgetData?.content?.courseCategory === 'Comprehensive Assessment' && widgetData?.content?.bestScore != null ? 'flex-between' : 'flex-end'">
         @if (widgetData?.content?.courseCategory === 'Comprehensive Assessment' && widgetData?.content?.bestScore != null) {
@@ -214,6 +214,15 @@
             </button>
           </ng-container>
           <ng-template #viewCertificateBtn>
+            @if (showViewRecording) {
+            <button class="resume-btn flex flex-middle flex-between cert-btn view-recording-btn"
+              (click)="getRedirectUrlData(widgetData?.content);$event.stopPropagation()"
+              [matTooltipPosition]="'below'" [matTooltipDisabled]="getViewRecordingLabel().length < 11"
+              [matTooltip]="getViewRecordingLabel()">
+              <span class="margin-right-xs textwrap">{{ getViewRecordingLabel() }}</span>
+              <img class="stats-icon" height="20" width="20" src="/assets/icons/home/play.svg">
+            </button>
+            } @else {
             <button class="resume-btn flex flex-middle flex-between cert-btn"
               [ngClass]="{'disable-btn': downloadCertificateLoading || widgetData?.content?.issuedCertificates?.length === 0 || canEnableCertificateButton()}"
               (click)="!downloadCertificateLoading && downloadCertificate(widgetData?.content, $event);$event.stopPropagation()"
@@ -225,6 +234,7 @@
                 <mat-spinner strokeWidth="2" stroke="'red'" class="white-spinner" [diameter]="16"></mat-spinner>
               </div>
             </button>
+            }
           </ng-template>
         </div>
       </div>

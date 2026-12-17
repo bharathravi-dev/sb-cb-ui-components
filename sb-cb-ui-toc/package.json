@@ -1,6 +1,6 @@
 {
   "name": "sb-cb-ui-toc",
-  "version": "0.2.2-cbrelease-4.8.42.1-rts",
+  "version": "0.2.3-cbrelease-4.8.42.1-rts",
   "scripts": {
     "ng": "ng",
     "build": "node --max_old_space_size=8000 ./node_modules/@angular/cli/bin/ng build --configuration production",

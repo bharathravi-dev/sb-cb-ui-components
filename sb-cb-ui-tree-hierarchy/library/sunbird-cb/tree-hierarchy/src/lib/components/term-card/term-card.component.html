@@ -8,33 +8,34 @@
     <div #cardRef class="term-card clickable {{data.index}}" (click)="cardClicked(data, cardRef)"
         [ngClass]="[data.children.selected?'selected':'', data.children.approvalStatus === 'Draft'? 'inDraft':'',
     data.children.associationProperties?.approvalStatus === 'Draft' && isApprovalRequired && !approvalList.length || data.children.highlight && isApprovalRequired ? 'inAssociationDraft':'']"
-        id="{{data.children.name}}"
-        [ngStyle]="{'background-color':getColor(data.index,cardRef,'bgColor',data)}">
-        <!-- (click)="data.selected=!data.selected" -->   
+        id="{{data.children.name}}" [ngStyle]="{'background-color':getColor(data.index,cardRef,'bgColor',data)}">
+        <!-- (click)="data.selected=!data.selected" -->
         <div class="term-card-parent">
             <!-- <Below element is to show id on top left of the card> -->
             <!-- <div class="id" [hidden]="true">{{data.children.code}}</div> -->
-             
+
             <div class="term-card-content w-full">
                 <!-- <ng-container  *ngIf="data?.children?.refId">
                     <div class="ribbon">{{data?.children?.refId}}</div>
                 </ng-container> -->
 
                 <ng-container *ngIf="data?.children?.additionalProperties?.competencyArea?.name">
-                    <div  class="mb-2">
-                        <span class="comp-area {{data?.children?.additionalProperties?.competencyArea?.name?.toLowerCase()}}">{{data?.children?.additionalProperties?.competencyArea?.name}}</span>
-                     </div>
-                 </ng-container>
+                    <div class="mb-2">
+                        <span
+                            class="comp-area {{data?.children?.additionalProperties?.competencyArea?.name?.toLowerCase()}}">{{data?.children?.additionalProperties?.competencyArea?.name}}</span>
+                    </div>
+                </ng-container>
                 <div class="flex flex-between flex-middle">
                     <div class="card-title">{{data.children.name}}
                         <ng-container *ngIf="data?.children?.refId">
                             <div class="refIdCard mt-2">
                                 <span>{{data?.children?.refId}} </span>
                             </div>
-                        </ng-container> 
+                        </ng-container>
                     </div>
-                    <ng-container *ngIf="data?.columnInfo?.config?.enableInfoIcon" >
-                        <button type="button" mat-icon-button i18n-aria-label aria-label="info items" class="action-btn small-btn" (click)="openDialog()">
+                    <ng-container *ngIf="data?.columnInfo?.config?.enableInfoIcon">
+                        <button type="button" mat-icon-button i18n-aria-label aria-label="info items"
+                            class="action-btn small-btn" (click)="openDialog()">
                             <mat-icon class="small-icon">info</mat-icon>
                         </button>
                     </ng-container>
@@ -48,17 +49,18 @@
                 <span>=={{data.children.status}}==</span>  -->
                 <div class="flex gap-3 flex-middle mt-4">
                     <div class="card-description flex flex-middle gap-1">
-                        <mat-icon svgIcon="frac"></mat-icon> 
-                    <span>{{getChildOrgCount(data)}} Child Org</span>
+                        <mat-icon svgIcon="frac"></mat-icon>
+                        <span>{{getChildOrgCount(data)}} Child Org</span>
                     </div>
                     <div class="card-description flex flex-middle gap-1">
-                        <mat-icon svgIcon="frac"></mat-icon> 
+                        <mat-icon svgIcon="frac"></mat-icon>
                         <span>{{getuserCount(data)}} Users</span>
                     </div>
-                    <ng-container *ngIf="data?.columnInfo?.config?.enableThreeDot && enableThreeDots" >
+                    <ng-container *ngIf="data?.columnInfo?.config?.enableThreeDot && enableThreeDots">
                         <button type="button" mat-icon-button i18n-aria-label aria-label="action items"
-                        [matMenuTriggerFor]="orgMenu" [matMenuTriggerData]="{'data':data, 'cardRef': cardRef}" class="action-btn small-btn ml-auto">
-                        <mat-icon class="small-icon">more_vert</mat-icon>
+                            [matMenuTriggerFor]="orgMenu" [matMenuTriggerData]="{'data':data, 'cardRef': cardRef}"
+                            class="action-btn small-btn ml-auto">
+                            <mat-icon class="small-icon">more_vert</mat-icon>
                         </button>
                     </ng-container>
                 </div>
@@ -68,7 +70,7 @@
         <!-- *ngIf="!data.isViewOnly && data.children.approvalStatus === 'Draft' && isApprovalRequired" -->
         <!-- (click)="$event.stopPropagation();" -->
         <!-- <div class="term-card-checkbox">
-            <mat-checkbox color="primary" *ngIf="data.children.approvalStatus === 'Draft' && isApprovalRequired && !approvalList.length || 
+            <mat-checkbox color="primary" *ngIf="data.children.approvalStatus === 'Draft' && isApprovalRequired && !approvalList.length ||
             data.children.associationProperties?.approvalStatus === 'Draft' && isApprovalRequired && !approvalList.length ||
             data.children.highlight && isApprovalRequired" [checked]="data.children.highlight" class="termSelection"
                 (change)="handleProductClick(data.children, $event)" (click)="$event.stopPropagation()"></mat-checkbox>
@@ -80,7 +82,7 @@
 
 <ng-template #cardStandard>
     <div>
-        {{data.children.name}} 
+        {{data.children.name}}
     </div>
     <div>
         {{data.children.description}} s
@@ -96,8 +98,8 @@
 <mat-menu #cardMenu="matMenu" class="menu-sec">
     <ng-template matMenuContent let-rowData="data" let-cardRef="cardRef">
         <!-- <div > -->
-        <button *ngIf="data.columnInfo.config.enableView"  (click)="view(data, data.children, data.index)" mat-menu-item name="channel-analytics-button"
-            class="ws-mat-primary-text" i18n-aria-label aria-label="Analytics">
+        <button *ngIf="data.columnInfo.config.enableView" (click)="view(data, data.children, data.index)" mat-menu-item
+            name="channel-analytics-button" class="ws-mat-primary-text" i18n-aria-label aria-label="Analytics">
             <mat-icon>visibility</mat-icon> <span>View</span>
         </button>
         <button *ngIf="data.columnInfo.config.enabaleEdit" (click)="edit(data,  data.children,data.index, cardRef)"
@@ -106,15 +108,13 @@
             <mat-icon>edit</mat-icon>
             <span>Edit</span>
         </button>
-        <button *ngIf="data.columnInfo.config.enableAdd" (click)="create(data)"
-            mat-menu-item name="channel-analytics-button" class="ws-mat-primary-text" i18n-aria-label
-            aria-label="Analytics">
+        <button *ngIf="data.columnInfo.config.enableAdd" (click)="create(data)" mat-menu-item
+            name="channel-analytics-button" class="ws-mat-primary-text" i18n-aria-label aria-label="Analytics">
             <mat-icon>add</mat-icon>
             <span>Add</span>
         </button>
-        <button *ngIf="data.columnInfo.config.enableDelete" (click)="delete(data)"
-            mat-menu-item name="channel-analytics-button" class="ws-mat-primary-text" i18n-aria-label
-            aria-label="Analytics">
+        <button *ngIf="data.columnInfo.config.enableDelete" (click)="delete(data)" mat-menu-item
+            name="channel-analytics-button" class="ws-mat-primary-text" i18n-aria-label aria-label="Analytics">
             <mat-icon>delete</mat-icon>
             <span>Delete</span>
         </button>
@@ -123,23 +123,21 @@
 
 <mat-menu #orgMenu="matMenu" class="menu-sec">
     <ng-template matMenuContent let-rowData="data" let-cardRef="cardRef">
-        <button *ngIf="data.columnInfo.config.enabaleRemoveConnection && !checkIfChildOrg" (click)="menuAction('remove-term', data)"
-            mat-menu-item name="channel-analytics-button" class="action-btn" i18n-aria-label
-            aria-label="Analytics">
+        <button *ngIf="data.columnInfo.config.enabaleRemoveConnection && !checkIfChildOrg"
+            (click)="menuAction('remove-term', data)" mat-menu-item name="channel-analytics-button" class="action-btn"
+            i18n-aria-label aria-label="Analytics">
             <mat-icon>close</mat-icon>
             <span>Remove Connection</span>
         </button>
-        <ng-container *ngIf="data.columnInfo.config.enableMoveConnection">
-            <button (click)="menuAction('move-term', data)"
-                mat-menu-item name="channel-analytics-button" class="action-btn" i18n-aria-label
-                aria-label="Analytics">
+        <ng-container *ngIf="data.columnInfo.config.enableMoveConnection && !checkIfChildOrg">
+            <button (click)="menuAction('move-term', data)" mat-menu-item name="channel-analytics-button"
+                class="action-btn" i18n-aria-label aria-label="Analytics">
                 <mat-icon>arrow_forward</mat-icon>
                 <span>Move Connection</span>
             </button>
         </ng-container>
         <button *ngIf="data.columnInfo.config.enableManageOrganization" (click)="menuAction('manage-org', data)"
-            mat-menu-item name="channel-analytics-button" class="action-btn" i18n-aria-label
-            aria-label="Analytics">
+            mat-menu-item name="channel-analytics-button" class="action-btn" i18n-aria-label aria-label="Analytics">
             <mat-icon>settings</mat-icon>
             <span>Manage Organisation</span>
         </button>
@@ -148,10 +146,10 @@
 
 <!-- Add this template to your component -->
 <ng-template #dialogTemplate>
-  <div class="flex flex-col flex-middle">
-    <mat-icon class="large-icon color-secondary">error_outline</mat-icon>
-    <p class="color-primary modal-text margin-top-s">Select a organisation to {{enableThreeDots ? 'add or ' : ''}}see further connections.</p>
-    <button mat-button type="button" (click)="closeModal()" class="btn-common btn-primary modal-btn">Close</button>
-  </div>
+    <div class="flex flex-col flex-middle">
+        <mat-icon class="large-icon color-secondary">error_outline</mat-icon>
+        <p class="color-primary modal-text margin-top-s">Select a organisation to {{enableThreeDots ? 'add or ' :
+            ''}}see further connections.</p>
+        <button mat-button type="button" (click)="closeModal()" class="btn-common btn-primary modal-btn">Close</button>
+    </div>
 </ng-template>
-

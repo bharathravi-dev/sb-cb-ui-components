@@ -248,5 +248,16 @@
       font-size: $font-size-12;
       color: $grey;
     }
+
+    // selected option: white text on the selected background
+    &.mdc-list-item--selected,
+    &[aria-selected='true'] {
+      .option-name,
+      .option-meta,
+      .mdc-list-item__primary-text,
+      .mat-pseudo-checkbox-minimal::after {
+        color: $white;
+      }
+    }
   }
 }

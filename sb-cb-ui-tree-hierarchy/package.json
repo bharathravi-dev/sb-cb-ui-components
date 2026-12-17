@@ -1,6 +1,6 @@
 {
   "name": "sb-cb-ui-tree-hierarchy",
-  "version": "0.1.2-cbrelease-4.8.42.1",
+  "version": "0.1.6-cbrelease-4.8.42.1",
   "scripts": {
     "ng": "ng",
     "build-watch": "node --max_old_space_size=8000 ./node_modules/@angular/cli/bin/ng build --watch",

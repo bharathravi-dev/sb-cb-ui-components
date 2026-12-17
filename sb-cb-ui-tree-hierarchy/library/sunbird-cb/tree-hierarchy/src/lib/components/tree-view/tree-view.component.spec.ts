@@ -338,20 +338,61 @@ describe('TreeViewComponent', () => {
       frameworkService.isOrgHierarchyMode = true;
       frameworkService.list.set('level2', { code: 'level2', name: 'Ministry', index: 1 } as any);
       frameworkService.list.set('level3', { code: 'level3', name: 'Department', index: 2 } as any);
+      frameworkService.categoriesHash.next([{ code: 'level2' }, { code: 'level3' }] as any);
       frameworkService.selectionList.set('level2', { identifier: 'a', name: 'A', category: 'level2' });
-      const ensureSpy = spyOn(frameworkService, 'ensureOrgEditContext');
       const readSpy = spyOn(frameworkService, 'getFrameworkRead');
       const dialogSpy = spyOn(component.dialog, 'open').and.returnValue({ afterClosed: () => of({ selectedOrg: [{ identifier: 'o1' }] }) } as any);
       const linkSpy = spyOn(component, 'linkOrganisations');
       const column = frameworkService.list.get('level3');
       component.openOrganizationDialog(column);
-      expect(ensureSpy).not.toHaveBeenCalled();
       expect(readSpy).not.toHaveBeenCalled();
-      expect(linkSpy).toHaveBeenCalledWith([{ identifier: 'o1' }], column);
+      expect(linkSpy).toHaveBeenCalledWith([{ identifier: 'o1' }], column, 'a');
       const data = (dialogSpy.calls.mostRecent().args[1] as any).data;
       expect(data.previous).toEqual([{ identifier: 'a', name: 'A', category: 'level2', categoryName: 'Ministry' }]);
       expect(data.currentData.code).toBe('level3');
       expect(data.currentData.categoryName).toBe('Department');
+    });
+
+    describe('add dialog parent path', () => {
+      let dialogSpy: jasmine.Spy;
+      let linkSpy: jasmine.Spy;
+      const previousOf = () => (dialogSpy.calls.mostRecent().args[1] as any).data.previous.map((c: any) => c.identifier);
+
+      beforeEach(() => {
+        frameworkService.isOrgHierarchyMode = true;
+        ['level1', 'level2', 'level3', 'level4'].forEach((code, i) =>
+          frameworkService.list.set(code, { code, name: code, index: i + 1, children: [] } as any));
+        frameworkService.categoriesHash.next([{ code: 'level1' }, { code: 'level2' }, { code: 'level3' }, { code: 'level4' }] as any);
+        dialogSpy = spyOn(component.dialog, 'open').and.returnValue({ afterClosed: () => of({ selectedOrg: [{ identifier: 'o1' }] }) } as any);
+        linkSpy = spyOn(component, 'linkOrganisations');
+      });
+
+      it('should only show the ancestors of the column, not the cards selected in later columns', () => {
+        frameworkService.selectionList.set('level1', { identifier: 'a', category: 'level1' });
+        frameworkService.selectionList.set('level2', { identifier: 'b', category: 'level2' });
+        frameworkService.selectionList.set('level3', { identifier: 'c', category: 'level3' });
+        component.openOrganizationDialog(frameworkService.list.get('level2'));
+        expect(previousOf()).toEqual(['a']);
+        expect(linkSpy.calls.mostRecent().args[2]).toBe('a');
+      });
+
+      it('should follow the parentId of each column instead of a stale selection', () => {
+        frameworkService.selectionList.set('level1', { identifier: 'stale', category: 'level1' });
+        frameworkService.selectionList.set('level2', { identifier: 'b', category: 'level2' });
+        frameworkService.list.get('level1')!.children = [{ identifier: 'a', category: 'level1' }] as any;
+        spyOn(frameworkService, 'getHierarchyColumnState').and.callFake((code: string) =>
+          ({ level2: { parentId: 'a' }, level3: { parentId: 'b' } } as any)[code] || null);
+        component.openOrganizationDialog(frameworkService.list.get('level3'));
+        expect(previousOf()).toEqual(['a', 'b']);
+        expect(linkSpy.calls.mostRecent().args[2]).toBe('b');
+      });
+
+      it('should stop at a column with nothing selected and give no link parent', () => {
+        frameworkService.selectionList.set('level1', { identifier: 'a', category: 'level1' });
+        component.openOrganizationDialog(frameworkService.list.get('level3'));
+        expect(previousOf()).toEqual([]);
+        expect(linkSpy.calls.mostRecent().args[2]).toBe('');
+      });
     });
 
     describe('link / unlink', () => {

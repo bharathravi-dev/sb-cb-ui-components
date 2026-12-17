@@ -56,6 +56,15 @@ describe('TreeHierarchyService', () => {
     expect(service.isActionSuccess(null)).toBeFalse();
   });
 
+  it('getApiErrorMessage should read params.errmsg from a 400 error, a string body or a response body', () => {
+    const body = { responseCode: 'BAD_REQUEST', params: { status: 'FAILED', errmsg: 'exceeds L10' }, result: {} };
+    expect(service.getApiErrorMessage({ status: 400, error: body })).toBe('exceeds L10');
+    expect(service.getApiErrorMessage({ status: 400, error: JSON.stringify(body) })).toBe('exceeds L10');
+    expect(service.getApiErrorMessage(body)).toBe('exceeds L10');
+    expect(service.getApiErrorMessage({ status: 500, error: 'Internal Server Error' })).toBeNull();
+    expect(service.getApiErrorMessage(null)).toBeNull();
+  });
+
   it('createTerm should POST with framework and category params', () => {
     service.createTerm({}, frameworkObj).subscribe();
     const call = httpMock.expectOne('/apis/proxies/v8/action/framework/v3/term/create?framework=fw1&category=cat1');

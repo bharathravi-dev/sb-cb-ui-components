@@ -280,6 +280,24 @@ export class CardProgressPortraitLibComponent implements OnInit {
     this.redirectToNewVersion.emit(contentData.contentVersionInfo.identifier)
   }
 
+  // Events are completed (status 2, certificate issued) after 50% watch time, so their percentage can stay below 100
+  get isCompletedEvent(): boolean {
+    const content: any = this.widgetData?.content
+    const isEvent = content?.cType === 'event' || content?.category === 'Event'
+    return isEvent && (Number(content?.completionStatus) === 2 || content?.issuedCertificates?.length > 0)
+  }
+
+  // Events with certificateRequired 'No' or missing (older events) show View Recording instead of the certificate button
+  get showViewRecording(): boolean {
+    const content: any = this.widgetData?.content
+    return content?.category === 'Event' && _.toLower(content?.certificateRequired) !== 'yes'
+  }
+
+  getViewRecordingLabel(): string {
+    const label = this.translateLabels('viewRecording', 'cardcontentv2')
+    return label && label !== 'cardcontentv2.viewRecording' ? label : 'View Recording'
+  }
+
   canEnableCertificateButton() {
     if (this.widgetData?.content?.category === "Event") {
       return this.widgetData?.content?.endDateTimeInEpoch > Date.now()

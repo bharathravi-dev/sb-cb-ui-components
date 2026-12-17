@@ -35,12 +35,11 @@
     <!-- Step 1: parent level -->
     <div class="section">
       <div class="section-title">Choose a parent</div>
-      <p class="section-sub">Select a level, then pick the organisation to move under.</p>
+      <p class="section-sub">Select the parent level, then pick the organisation to move under.</p>
       <div class="level-list">
         <ng-container *ngFor="let lvl of levels; trackBy: trackByLevel">
-          <button type="button" class="level-button"
-            [class.selected]="selectedLevel === lvl.level" [disabled]="isMoving || isLevelDisabled(lvl)"
-            (click)="selectLevel(lvl)">
+          <button type="button" class="level-button" [class.selected]="selectedLevel === lvl.level"
+            [disabled]="isMoving || isLevelDisabled(lvl)" (click)="selectLevel(lvl)">
             Level {{ lvl.level }}
             <ng-container *ngIf="isLevelDisabled(lvl)">
               <mat-icon class="level-disabled-icon">block</mat-icon>

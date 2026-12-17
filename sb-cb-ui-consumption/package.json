@@ -1,6 +1,6 @@
 {
   "name": "sb-cb-ui-consumption",
-  "version": "0.2.3-cbrelease-4.8.42-rts",
+  "version": "0.2.4-cbrelease-4.8.42-rts",
   "scripts": {
     "ng": "ng",
     "build": "node --max_old_space_size=8000 ./node_modules/@angular/cli/bin/ng build --configuration production",

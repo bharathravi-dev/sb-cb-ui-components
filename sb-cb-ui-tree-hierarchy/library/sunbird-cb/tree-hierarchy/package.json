@@ -1,6 +1,6 @@
 {
   "name": "@sunbird-cb/tree-hierarchy",
-  "version": "0.1.2-cbrelease-4.8.42.1",
+  "version": "0.1.6-cbrelease-4.8.42.1",
   "dependencies": {
     "tslib": "^2.0.0"
   },

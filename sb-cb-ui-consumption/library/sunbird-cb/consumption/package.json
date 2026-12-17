@@ -1,6 +1,6 @@
 {
   "name": "@sunbird-cb/consumption",
-  "version": "0.2.3-cbrelease-4.8.42-rts",
+  "version": "0.2.4-cbrelease-4.8.42-rts",
   "dependencies": {
     "tslib": "^2.0.0"
   },

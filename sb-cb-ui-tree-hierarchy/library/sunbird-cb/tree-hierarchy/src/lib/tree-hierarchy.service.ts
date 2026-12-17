@@ -60,6 +60,23 @@ export class TreeHierarchyService {
     return !!res && (res.params?.status || '').toUpperCase() === 'SUCCESS'
   }
 
+  /**
+   * Server message (params.errmsg) of a failed v2 org hierarchy API call, e.g. a 400 BAD_REQUEST.
+   * Accepts the HttpErrorResponse or the response body; the body may arrive as a JSON string.
+   */
+  getApiErrorMessage(err: any): string | null {
+    let body = err && err.error !== undefined && !(err.params) ? err.error : err
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body)
+      } catch {
+        return null
+      }
+    }
+    const params = body && body.params
+    return (params && (params.errmsg || params.errMsg)) || null
+  }
+
   /** @deprecated org hierarchy uses linkOrgHierarchy; no longer called by the library */
   createTerm(requestBody: any, frameworkObj:any): Observable<any> {
     return this.http.post(`${API_ENDPOINT.CREATE_TERMS}?framework=${frameworkObj.id}&category=${frameworkObj.category}`, requestBody);

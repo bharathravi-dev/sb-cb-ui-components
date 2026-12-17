@@ -894,6 +894,7 @@ export class FrameworkService {
       idle: !!record.idle,
       level: record.level,
       childCount: Number(record.childCount) || 0,
+      totalChildCount: Number(record.totalChildCount) || 0,
       descendantCount: record.descendantCount,
       userCount: this.userCounts.get(id) || 0,
       selected: false,

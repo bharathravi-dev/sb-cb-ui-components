@@ -26,6 +26,8 @@ export namespace NSOrgHierarchy {
     name: string
     idle?: boolean
     childCount?: number
+    /** All descendants of the org (children, grandchildren, ...) */
+    totalChildCount?: number
     descendantCount?: number
     level?: number
   }
@@ -213,6 +215,8 @@ export namespace NSOrgHierarchy {
     idle: boolean
     level?: number
     childCount: number
+    /** All descendants of the org (children, grandchildren, ...) */
+    totalChildCount: number
     descendantCount?: number
     userCount: number
     selected: boolean
